@@ -1,40 +1,27 @@
-const express = require("express");
-const cors = require("cors");
-const mongoose = require("mongoose");
+require("dotenv").config();
 
-const ideasRoutes = require("./routes/ideas");
-const usersRoutes = require("./routes/users");
+const http = require("http");
+const app = require("./app");
+const connectDB = require("./db");
+const realtime = require("./services/realtime");
 
-const app = express();
+const PORT = process.env.PORT || 5000;
+const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/startuphub";
 
-app.use(cors());
-app.use(express.json());
+if (!process.env.JWT_SECRET) {
+    console.error("JWT_SECRET is not set. Create server/.env (see .env.example).");
+    process.exit(1);
+}
 
-mongoose.connect(
-    "mongodb://127.0.0.1:27017/startuphub"
-)
-.then(() => {
-
-    console.log("MongoDB connected 🚀");
-
-})
-.catch((error) => {
-
-    console.log(error);
-
-});
-
-app.use("/", ideasRoutes);
-app.use("/", usersRoutes);
-
-app.get("/", (req, res) => {
-
-    res.send("API працює 🚀");
-
-});
-
-app.listen(5000, () => {
-
-    console.log("Server started on port 5000");
-
-});
+connectDB(MONGO_URI)
+    .then(() => {
+        console.log("MongoDB connected 🚀");
+        // Один HTTP-сервер для REST API і Socket.IO (чат у реальному часі, сповіщення)
+        const server = http.createServer(app);
+        realtime.init(server, app.corsOrigin);
+        server.listen(PORT, () => console.log(`Server started on port ${PORT}`));
+    })
+    .catch((error) => {
+        console.error("MongoDB connection error:", error.message);
+        process.exit(1);
+    });

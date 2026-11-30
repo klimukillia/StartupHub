@@ -1,118 +1,87 @@
 import { useState } from "react";
-import axios from "axios";
+import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "../context/AuthContext";
+import { errorKey } from "../api";
 
 function Register() {
+    const { t } = useTranslation();
+    const { register } = useAuth();
+    const navigate = useNavigate();
 
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+    const [form, setForm] = useState({ name: "", email: "", password: "", role: "both" });
+    const [error, setError] = useState("");
+    const [busy, setBusy] = useState(false);
 
-    const handleRegister = async () => {
+    const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
+    const handleRegister = async (e) => {
+        e.preventDefault();
+        setError("");
+        setBusy(true);
         try {
-
-            const response = await axios.post(
-                "http://localhost:5000/register",
-                {
-                    name,
-                    email,
-                    password
-                }
-            );
-
-            alert(response.data);
-
-        } catch (error) {
-            console.log(error);
+            await register(form);
+            navigate("/ideas", { replace: true });
+        } catch (err) {
+            setError(errorKey(err));
+        } finally {
+            setBusy(false);
         }
-
     };
 
     return (
+        <div className="page narrow">
+            <div className="card">
+                <h1>{t("auth.registerTitle")}</h1>
 
-        <div
-            style={{
-                background: "#0F172A",
-                height: "100vh",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center"
-            }}
-        >
+                <form className="form" onSubmit={handleRegister}>
+                    <label>
+                        {t("auth.name")}
+                        <input value={form.name} onChange={update("name")} required autoComplete="name" />
+                    </label>
 
-            <div
-                style={{
-                    background: "#1E293B",
-                    padding: "40px",
-                    borderRadius: "20px",
-                    width: "350px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "15px"
-                }}
-            >
+                    <label>
+                        {t("auth.email")}
+                        <input type="email" value={form.email} onChange={update("email")} required autoComplete="email" />
+                    </label>
 
-                <h1 style={{ color: "white" }}>
-                    Register
-                </h1>
+                    <label>
+                        {t("auth.password")}
+                        <input
+                            type="password"
+                            value={form.password}
+                            onChange={update("password")}
+                            minLength={6}
+                            required
+                            autoComplete="new-password"
+                        />
+                        <small className="muted">{t("auth.passwordHint")}</small>
+                    </label>
 
-                <input
-                    type="text"
-                    placeholder="Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    style={{
-                        padding: "12px",
-                        borderRadius: "10px",
-                        border: "none"
-                    }}
-                />
+                    <label>
+                        {t("auth.role")}
+                        <select value={form.role} onChange={update("role")}>
+                            {["founder", "investor", "both"].map((r) => (
+                                <option key={r} value={r}>
+                                    {t(`roles.${r}`)}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
 
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    style={{
-                        padding: "12px",
-                        borderRadius: "10px",
-                        border: "none"
-                    }}
-                />
+                    {error && <p className="error">{t(error)}</p>}
 
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    style={{
-                        padding: "12px",
-                        borderRadius: "10px",
-                        border: "none"
-                    }}
-                />
+                    <button type="submit" className="btn btn-primary" disabled={busy}>
+                        {t("auth.submitRegister")}
+                    </button>
+                </form>
 
-                <button
-                    onClick={handleRegister}
-                    style={{
-                        background: "#8B5CF6",
-                        color: "white",
-                        padding: "12px",
-                        border: "none",
-                        borderRadius: "10px",
-                        cursor: "pointer",
-                        fontSize: "16px"
-                    }}
-                >
-                    Register
-                </button>
-
+                <p className="muted center-text">
+                    {t("auth.haveAccount")} <Link to="/login">{t("nav.login")}</Link>
+                </p>
             </div>
-
         </div>
-
     );
-
 }
 
 export default Register;

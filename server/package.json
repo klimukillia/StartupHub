@@ -4,7 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "seed": "node seed.js",
+    "make-admin": "node make-admin.js",
+    "test": "node --test --test-concurrency=1 tests/api.test.js tests/realtime.test.js",
+    "vapid": "web-push generate-vapid-keys"
   },
   "keywords": [],
   "author": "",
@@ -15,6 +20,13 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "mongoose": "^9.6.2"
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.6.2",
+    "socket.io": "^4.8.4",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2"
   }
 }

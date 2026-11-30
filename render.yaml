@@ -1,0 +1,27 @@
+# Розгортання StartupHub на Render (https://render.com) одним сервісом:
+# Express віддає API, Socket.IO і зібраний фронтенд на одній HTTPS-адресі.
+# Render → New → Blueprint → виберіть цей репозиторій. Базу даних створіть у MongoDB Atlas.
+services:
+  - type: web
+    name: startuphub
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: cd client/client && npm ci && npm run build && cd ../../server && npm ci --omit=dev
+    startCommand: cd server && npm start
+    healthCheckPath: /api/stats
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URI
+        sync: false # рядок підключення з MongoDB Atlas
+      - key: JWT_SECRET
+        generateValue: true
+      - key: VAPID_PUBLIC_KEY
+        sync: false # npm run vapid (у папці server)
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:admin@startuphub.local
