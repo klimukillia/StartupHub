@@ -1,6 +1,8 @@
 // Інтеграційні тести API. Запуск: npm test
 // Використовують окрему базу startuphub_test, яка очищується до і після тестів.
 process.env.JWT_SECRET = "test-secret";
+process.env.NODE_ENV = "test";
+process.env.DISABLE_RATE_LIMIT = "1";
 
 const { test, before, after, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -25,7 +27,7 @@ after(async () => {
 async function register(name, email) {
     const res = await request(app)
         .post("/api/auth/register")
-        .send({ name, email, password: "secret123" });
+        .send({ name, email, password: "Secret#123" });
     assert.equal(res.status, 201);
     return { token: res.body.token, user: res.body.user };
 }
@@ -43,7 +45,7 @@ describe("Автентифікація", () => {
     test("повторна реєстрація з тим самим email → 409", async () => {
         const res = await request(app)
             .post("/api/auth/register")
-            .send({ name: "X", email: "ANNA@test.com", password: "secret123" });
+            .send({ name: "X", email: "ANNA@test.com", password: "Secret#123" });
         assert.equal(res.status, 409);
     });
 
@@ -52,10 +54,35 @@ describe("Автентифікація", () => {
             .post("/api/auth/register")
             .send({ name: "X", email: "x@test.com", password: "123" });
         assert.equal(res.status, 400);
+        assert.equal(res.body.code, "weak_password");
+    });
+
+    test("пароль має містити велику й малу літеру, цифру, спецсимвол і ≥ 8 символів", async () => {
+        const cases = [
+            ["Ab#12345", []],
+            ["Пароль#2026", []],
+            ["Ab#1234", ["length"]],
+            ["ab#12345", ["upper"]],
+            ["AB#12345", ["lower"]],
+            ["Abc#defg", ["digit"]],
+            ["Abc12345", ["symbol"]],
+            ["abcdefgh", ["upper", "digit", "symbol"]]
+        ];
+        for (const [password, failed] of cases) {
+            const res = await request(app)
+                .post("/api/auth/register")
+                .send({ name: "P", email: `p${Math.random().toString(36).slice(2)}@test.com`, password });
+            if (failed.length === 0) {
+                assert.equal(res.status, 201, password);
+            } else {
+                assert.equal(res.status, 400, password);
+                assert.deepEqual(res.body.failed, failed, password);
+            }
+        }
     });
 
     test("вхід з правильним і неправильним паролем", async () => {
-        const ok = await request(app).post("/api/auth/login").send({ email: "anna@test.com", password: "secret123" });
+        const ok = await request(app).post("/api/auth/login").send({ email: "anna@test.com", password: "Secret#123" });
         assert.equal(ok.status, 200);
         assert.ok(ok.body.token);
 
@@ -71,7 +98,7 @@ describe("Автентифікація", () => {
 
     test("/me без токена → 401, з токеном → профіль", async () => {
         assert.equal((await request(app).get("/api/auth/me")).status, 401);
-        const login = await request(app).post("/api/auth/login").send({ email: "anna@test.com", password: "secret123" });
+        const login = await request(app).post("/api/auth/login").send({ email: "anna@test.com", password: "Secret#123" });
         const me = await request(app).get("/api/auth/me").set(auth(login.body.token));
         assert.equal(me.status, 200);
         assert.equal(me.body.name, "Anna");
@@ -161,7 +188,9 @@ describe("Ідеї, інтерес і права доступу", () => {
         const res = await request(app).get(`/api/users/${founder.user._id}`);
         assert.equal(res.status, 200);
         assert.equal(res.body.ideas.length, 1);
-        assert.equal(res.body.user.email, "founder@test.com");
+        assert.equal(res.body.user.name, "Founder");
+        // email у публічному профілі не розкривається
+        assert.equal(res.body.user.email, undefined);
     });
 
     test("редагування профілю", async () => {
@@ -268,7 +297,7 @@ describe("Адміністрування", () => {
     test("реєстрація не дозволяє стати адміном", async () => {
         const res = await request(app)
             .post("/api/auth/register")
-            .send({ name: "Hacker", email: "hacker@test.com", password: "secret123", isAdmin: true });
+            .send({ name: "Hacker", email: "hacker@test.com", password: "Secret#123", isAdmin: true });
         assert.equal(res.body.user.isAdmin, false);
     });
 
@@ -306,7 +335,7 @@ describe("Адміністрування", () => {
         assert.equal(res.status, 200);
         assert.equal(res.body.blocked, true);
 
-        const login = await request(app).post("/api/auth/login").send({ email: "regular@test.com", password: "secret123" });
+        const login = await request(app).post("/api/auth/login").send({ email: "regular@test.com", password: "Secret#123" });
         assert.equal(login.status, 403);
         assert.equal(login.body.code, "blocked");
 

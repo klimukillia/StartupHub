@@ -1,5 +1,7 @@
 // Тести Socket.IO: доставка повідомлень у реальному часі, «друкує…», онлайн-статус, сповіщення
 process.env.JWT_SECRET = "test-secret";
+process.env.NODE_ENV = "test";
+process.env.DISABLE_RATE_LIMIT = "1";
 
 const { test, before, after, describe } = require("node:test");
 const assert = require("node:assert/strict");
@@ -21,7 +23,7 @@ const sockets = [];
 const auth = (token) => ({ Authorization: `Bearer ${token}` });
 
 async function register(name, email) {
-    const res = await request(app).post("/api/auth/register").send({ name, email, password: "secret123" });
+    const res = await request(app).post("/api/auth/register").send({ name, email, password: "Secret#123" });
     return { token: res.body.token, user: res.body.user };
 }
 
