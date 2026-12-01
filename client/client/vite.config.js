@@ -13,6 +13,20 @@ const apiProxy = {
 
 // https://vite.dev/config/
 export default defineConfig({
+    build: {
+        rollupOptions: {
+            output: {
+                // бібліотеки окремими файлами: кешуються браузером між оновленнями сайту
+                manualChunks(id) {
+                    if (!id.includes("node_modules")) return;
+                    if (/[\\/](react|react-dom|react-router|scheduler)[\\/]/.test(id)) return "react";
+                    if (/[\\/](i18next|react-i18next)[\\/]/.test(id)) return "i18n";
+                    if (/[\\/](socket\.io-client|engine\.io-client|socket\.io-parser)[\\/]/.test(id)) return "socket";
+                    return "vendor";
+                }
+            }
+        }
+    },
     plugins: [
         react(),
         VitePWA({
