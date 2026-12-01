@@ -13,7 +13,7 @@ export default defineConfig({
     fullyParallel: false,
     workers: 1,
     retries: process.env.CI ? 1 : 0,
-    reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+    reporter: process.env.CI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
     globalSetup: "./e2e/global-setup.js",
     use: {
         baseURL: `http://localhost:${WEB_PORT}`,
