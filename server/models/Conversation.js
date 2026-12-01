@@ -10,4 +10,7 @@ const conversationSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
+// Індекс: діалоги користувача, найсвіжіші першими
+conversationSchema.index({ participants: 1, lastMessageAt: -1 });
+
 module.exports = mongoose.model("Conversation", conversationSchema);

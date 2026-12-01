@@ -19,6 +19,20 @@ const userSchema = new mongoose.Schema(
         isAdmin: { type: Boolean, default: false },
         // Заблокований користувач не може увійти чи користуватися API
         blocked: { type: Boolean, default: false },
+        avatar: { type: mongoose.Schema.Types.ObjectId, ref: "Image", default: null },
+        // Обрані ідеї
+        favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: "Idea" }],
+        // Відновлення пароля: хеш одноразового токена і термін дії
+        resetTokenHash: { type: String, default: null },
+        resetTokenExpires: { type: Date, default: null },
+        // Підтвердження email: новий акаунт отримує лист із посиланням
+        emailVerified: { type: Boolean, default: false },
+        verifyTokenHash: { type: String, default: null },
+        verifyTokenExpires: { type: Date, default: null },
+        // Підписка на нові ідеї в обраних категоріях
+        subscribedCategories: { type: [String], default: [] },
+        // Коли востаннє змінено пароль: токени, видані раніше, перестають діяти
+        passwordChangedAt: { type: Date, default: null },
         // Підписки Web Push (по одній на кожен пристрій / браузер)
         pushSubscriptions: [
             {
@@ -33,15 +47,26 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.methods.toPublic = function () {
+    // Публічні дані (видно всім). Email сюди не входить — його бачать лише власник і адмін.
     return {
         _id: this._id,
         name: this.name,
-        email: this.email,
         bio: this.bio,
         role: this.role,
         language: this.language,
         isAdmin: Boolean(this.isAdmin),
+        avatar: this.avatar ? `/api/images/${this.avatar}` : null,
+        emailVerified: this.emailVerified !== false,
         createdAt: this.createdAt
+    };
+};
+
+// Дані для самого користувача (і адміністратора): + email і налаштування
+userSchema.methods.toPrivate = function () {
+    return {
+        ...this.toPublic(),
+        email: this.email,
+        subscribedCategories: this.subscribedCategories || []
     };
 };
 

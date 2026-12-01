@@ -4,7 +4,8 @@ const Conversation = require("../models/Conversation");
 const Message = require("../models/Message");
 const User = require("../models/User");
 const Idea = require("../models/Idea");
-const { requireAuth } = require("../middleware/auth");
+const Image = require("../models/Image");
+const { requireAuth, requireVerified } = require("../middleware/auth");
 const validateId = require("../middleware/validateId");
 const realtime = require("../services/realtime");
 const notifications = require("../services/notifications");
@@ -86,32 +87,56 @@ router.post("/", async (req, res) => {
     res.status(201).json({ _id: conversation._id });
 });
 
+// Повідомлення у форматі для клієнта: вкладення як посилання, readByOther — для позначки ✓✓
+function serializeMessage(m, otherIds = []) {
+    return {
+        _id: m._id,
+        text: m.text,
+        sender: m.sender,
+        createdAt: m.createdAt,
+        attachment: m.attachment?.file
+            ? {
+                  url: `/api/images/${m.attachment.file}`,
+                  kind: m.attachment.kind,
+                  name: m.attachment.name,
+                  size: m.attachment.size
+              }
+            : null,
+        readByOther: otherIds.length > 0 && otherIds.every((id) => (m.readBy || []).some((r) => r.equals(id)))
+    };
+}
+
+// Позначає вхідні прочитаними і повідомляє: свої вкладки (лічильник) та співрозмовника (✓✓)
+async function markRead(conversation, user) {
+    const marked = await Message.updateMany(unreadFilter(user._id, [conversation._id]), {
+        $addToSet: { readBy: user._id }
+    });
+    await notifications.conversationRead(user._id, conversation._id);
+    if (marked.modifiedCount) {
+        const conversationId = String(conversation._id);
+        realtime.emitToUser(user._id, "conversation:read", { conversationId });
+        for (const p of conversation.participants) {
+            if (!p._id.equals(user._id)) {
+                realtime.emitToUser(p._id, "messages:read", { conversationId, readerId: String(user._id) });
+            }
+        }
+    }
+}
+
 // GET /api/conversations/:id — діалог + повідомлення (позначає вхідні як прочитані)
 router.get("/:id", validateId(), async (req, res) => {
     const conversation = await loadOwnConversation(req, res);
     if (!conversation) return;
 
     const messages = await Message.find({ conversation: conversation._id }).sort({ createdAt: 1 }).limit(500);
+    await markRead(conversation, req.user);
 
-    const marked = await Message.updateMany(unreadFilter(req.user._id, [conversation._id]), {
-        $addToSet: { readBy: req.user._id }
-    });
-    await notifications.conversationRead(req.user._id, conversation._id);
-    if (marked.modifiedCount) {
-        // інші вкладки / пристрої цього користувача оновлять лічильник непрочитаних
-        realtime.emitToUser(req.user._id, "conversation:read", { conversationId: String(conversation._id) });
-    }
-
+    const otherIds = conversation.participants.filter((p) => !p._id.equals(req.user._id)).map((p) => p._id);
     res.json({
         _id: conversation._id,
         idea: conversation.idea,
         other: conversation.participants.find((p) => !p._id.equals(req.user._id)) || null,
-        messages: messages.map((m) => ({
-            _id: m._id,
-            text: m.text,
-            sender: m.sender,
-            createdAt: m.createdAt
-        }))
+        messages: messages.map((m) => serializeMessage(m, otherIds))
     });
 });
 
@@ -119,21 +144,29 @@ router.get("/:id", validateId(), async (req, res) => {
 router.post("/:id/read", validateId(), async (req, res) => {
     const conversation = await loadOwnConversation(req, res);
     if (!conversation) return;
-
-    const marked = await Message.updateMany(unreadFilter(req.user._id, [conversation._id]), {
-        $addToSet: { readBy: req.user._id }
-    });
-    await notifications.conversationRead(req.user._id, conversation._id);
-    if (marked.modifiedCount) {
-        realtime.emitToUser(req.user._id, "conversation:read", { conversationId: String(conversation._id) });
-    }
+    await markRead(conversation, req.user);
     res.json({ ok: true });
 });
 
-// POST /api/conversations/:id/messages { text }
-router.post("/:id/messages", validateId(), async (req, res) => {
-    const text = (req.body.text || "").trim();
-    if (!text) return res.status(400).json({ message: "Empty message", code: "invalid_data" });
+// POST /api/conversations/:id/messages { text?, attachment? } — attachment: id власного завантаженого файлу
+router.post("/:id/messages", validateId(), requireVerified, async (req, res) => {
+    const text = (req.body.text || "").trim().slice(0, 2000);
+
+    let attachment = null;
+    if (req.body.attachment) {
+        const id = String(req.body.attachment).replace(/^\/api\/images\//, "");
+        const file = mongoose.isValidObjectId(id)
+            ? await Image.findOne({ _id: id, owner: req.user._id }).select("contentType name size")
+            : null;
+        if (!file) return res.status(400).json({ message: "Invalid attachment", code: "invalid_image" });
+        attachment = {
+            file: file._id,
+            kind: file.contentType === "application/pdf" ? "file" : "image",
+            name: file.name,
+            size: file.size
+        };
+    }
+    if (!text && !attachment) return res.status(400).json({ message: "Empty message", code: "invalid_data" });
 
     const conversation = await loadOwnConversation(req, res);
     if (!conversation) return;
@@ -141,28 +174,23 @@ router.post("/:id/messages", validateId(), async (req, res) => {
     const message = await Message.create({
         conversation: conversation._id,
         sender: req.user._id,
-        text: text.slice(0, 2000),
+        text,
+        attachment,
         readBy: [req.user._id]
     });
 
-    await Conversation.updateOne(
-        { _id: conversation._id },
-        { lastMessage: message.text.slice(0, 120), lastMessageAt: message.createdAt }
-    );
+    // у списку діалогів: текст або значок вкладення
+    const preview = text ? text.slice(0, 120) : attachment.kind === "image" ? "📷" : `📎 ${attachment.name || "PDF"}`;
+    await Conversation.updateOne({ _id: conversation._id }, { lastMessage: preview, lastMessageAt: message.createdAt });
 
-    const payload = {
-        _id: message._id,
-        text: message.text,
-        sender: message.sender,
-        createdAt: message.createdAt
-    };
+    const payload = serializeMessage(message);
 
     // Миттєва доставка всім учасникам (і іншим пристроям відправника) + сповіщення отримувачу
     for (const participant of conversation.participants) {
         realtime.emitToUser(participant._id, "message:new", {
             conversationId: String(conversation._id),
             message: payload,
-            lastMessage: message.text.slice(0, 120),
+            lastMessage: preview,
             lastMessageAt: message.createdAt
         });
         if (!participant._id.equals(req.user._id)) {
@@ -172,7 +200,7 @@ router.post("/:id/messages", validateId(), async (req, res) => {
                     recipient,
                     actor: req.user,
                     conversation,
-                    text: message.text
+                    text: preview
                 });
             }
         }

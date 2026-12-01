@@ -3,6 +3,7 @@ const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const Conversation = require("../models/Conversation");
+const { tokenOutdated } = require("../middleware/auth");
 
 let io = null;
 const online = new Map(); // userId -> кількість відкритих вкладок / пристроїв
@@ -15,9 +16,9 @@ function init(httpServer, corsOrigin) {
     // Автентифікація сокета тим самим JWT, що й REST API
     io.use(async (socket, next) => {
         try {
-            const { id } = jwt.verify(socket.handshake.auth?.token || "", process.env.JWT_SECRET);
-            const user = await User.findById(id).select("_id blocked");
-            if (!user || user.blocked) return next(new Error("unauthorized"));
+            const payload = jwt.verify(socket.handshake.auth?.token || "", process.env.JWT_SECRET);
+            const user = await User.findById(payload.id).select("_id blocked passwordChangedAt");
+            if (!user || user.blocked || tokenOutdated(payload, user)) return next(new Error("unauthorized"));
             socket.userId = user._id.toString();
             next();
         } catch {

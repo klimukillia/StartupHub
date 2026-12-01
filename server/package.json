@@ -8,7 +8,7 @@
     "dev": "node --watch index.js",
     "seed": "node seed.js",
     "make-admin": "node make-admin.js",
-    "test": "node --test --test-concurrency=1 tests/api.test.js tests/realtime.test.js",
+    "test": "node --test --test-concurrency=1 tests/api.test.js tests/realtime.test.js tests/features.test.js tests/extra.test.js tests/security.test.js",
     "vapid": "web-push generate-vapid-keys"
   },
   "keywords": [],
@@ -20,12 +20,17 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.6.2",
+    "nodemailer": "^10.6.2",
     "socket.io": "^4.8.4",
+    "swagger-ui-express": "^5.0.1",
     "web-push": "^4.0.0"
   },
   "devDependencies": {
+    "sharp": "^0.35.6",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2"
   }

@@ -10,8 +10,15 @@ const conversationsRoutes = require("./routes/conversations");
 const adminRoutes = require("./routes/admin");
 const notificationsRoutes = require("./routes/notifications");
 const pushRoutes = require("./routes/push");
+const imagesRoutes = require("./routes/images");
+const offersRoutes = require("./routes/offers");
+const reportsRoutes = require("./routes/reports");
 const Idea = require("./models/Idea");
 const User = require("./models/User");
+const swaggerUi = require("swagger-ui-express");
+const openapi = require("./docs/openapi");
+const requestLogger = require("./middleware/logger");
+const { apiLimiter, writeLimiter, securityHeaders } = require("./middleware/security");
 
 // Дозволені адреси фронтенду: CLIENT_URL може містити кілька через кому
 // (напр. "http://localhost:5173,https://startuphub.vercel.app"). Не задано — дозволено всім.
@@ -24,7 +31,20 @@ const corsOrigin = allowedOrigins.length ? allowedOrigins : true;
 const app = express();
 
 app.set("trust proxy", 1);
+app.disable("x-powered-by");
+
+// Документація API (Swagger UI) — до helmet, бо сторінці потрібні власні стилі/скрипти
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openapi, { customSiteTitle: "StartupHub API" }));
+app.get("/api/openapi.json", (req, res) => res.json(openapi));
+
+app.use(securityHeaders);
 app.use(cors({ origin: corsOrigin }));
+app.use(requestLogger);
+app.use("/api", apiLimiter);
+// Ліміт на створення контенту (перегляди та «прочитано» не рахуються)
+app.use("/api", (req, res, next) =>
+    req.method !== "GET" && !/\/(view|read)$/.test(req.path) ? writeLimiter(req, res, next) : next()
+);
 app.use(express.json({ limit: "100kb" }));
 
 // У production (один сервіс на хостингу) Express віддає ще й зібраний фронтенд.
@@ -43,6 +63,9 @@ app.use("/api/conversations", conversationsRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/notifications", notificationsRoutes);
 app.use("/api/push", pushRoutes);
+app.use("/api/images", imagesRoutes);
+app.use("/api/offers", offersRoutes);
+app.use("/api/reports", reportsRoutes);
 
 // GET /api/stats — загальна статистика для головної сторінки
 app.get("/api/stats", async (req, res) => {
@@ -82,6 +105,13 @@ app.use((req, res) => res.status(404).json({ message: "Route not found" }));
 app.use((err, req, res, next) => {
     if (err.name === "ValidationError" || err.name === "CastError") {
         return res.status(400).json({ message: err.message, code: "invalid_data" });
+    }
+    // помилки розбору тіла запиту (завеликий файл, зламаний JSON) — це помилки клієнта
+    if (err.status >= 400 && err.status < 500) {
+        return res.status(err.status).json({
+            message: err.message,
+            code: err.type === "entity.too.large" ? "too_large" : "invalid_data"
+        });
     }
     console.error(err);
     res.status(500).json({ message: "Server error" });
