@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import { errorKey } from "../api";
+import PasswordInput from "../components/PasswordInput";
+import { isStrongPassword } from "../password";
 
 function Register() {
     const { t } = useTranslation();
@@ -17,6 +19,7 @@ function Register() {
 
     const handleRegister = async (e) => {
         e.preventDefault();
+        if (!isStrongPassword(form.password)) return setError("errors.weak_password");
         setError("");
         setBusy(true);
         try {
@@ -45,18 +48,11 @@ function Register() {
                         <input type="email" value={form.email} onChange={update("email")} required autoComplete="email" />
                     </label>
 
-                    <label>
-                        {t("auth.password")}
-                        <input
-                            type="password"
-                            value={form.password}
-                            onChange={update("password")}
-                            minLength={6}
-                            required
-                            autoComplete="new-password"
-                        />
-                        <small className="muted">{t("auth.passwordHint")}</small>
-                    </label>
+                    <PasswordInput
+                        label={t("auth.password")}
+                        value={form.password}
+                        onChange={(password) => setForm({ ...form, password })}
+                    />
 
                     <label>
                         {t("auth.role")}

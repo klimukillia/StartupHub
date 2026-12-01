@@ -13,7 +13,35 @@
     --danger: #ef4444;
     --radius: 16px;
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    --accent-text: #c4b5fd;
+    --danger-text: #fca5a5;
+    --success-text: #6ee7b7;
+    --warning-text: #fbbf24;
+    --glass: rgba(15, 23, 42, 0.92);
+    --star: #fbbf24;
     color-scheme: dark;
+}
+
+/* Світла тема (перемикач ☀️/🌙 у меню; за замовчуванням — як у системі) */
+:root[data-theme="light"] {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #7c3aed;
+    --primary-hover: #6d28d9;
+    --success: #059669;
+    --danger: #dc2626;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --accent-text: #6d28d9;
+    --danger-text: #b91c1c;
+    --success-text: #047857;
+    --warning-text: #b45309;
+    --glass: rgba(255, 255, 255, 0.92);
+    --star: #f59e0b;
+    color-scheme: light;
 }
 
 * {
@@ -30,7 +58,7 @@ body {
 }
 
 a {
-    color: #c4b5fd;
+    color: var(--accent-text);
     text-decoration: none;
 }
 
@@ -101,7 +129,7 @@ h3 {
 }
 
 .accent {
-    color: #c4b5fd;
+    color: var(--accent-text);
 }
 
 .center-text {
@@ -118,7 +146,7 @@ h3 {
 }
 
 .error {
-    color: #fca5a5;
+    color: var(--danger-text);
     background: rgba(239, 68, 68, 0.12);
     border: 1px solid rgba(239, 68, 68, 0.35);
     padding: 10px 14px;
@@ -126,7 +154,7 @@ h3 {
 }
 
 .success {
-    color: #6ee7b7;
+    color: var(--success-text);
     background: rgba(16, 185, 129, 0.12);
     border: 1px solid rgba(16, 185, 129, 0.35);
     padding: 10px 14px;
@@ -208,7 +236,7 @@ textarea:focus-visible,
 .btn-outline {
     background: transparent;
     border-color: var(--primary);
-    color: #c4b5fd;
+    color: var(--accent-text);
 }
 
 .btn-outline:hover {
@@ -291,7 +319,7 @@ textarea {
     position: sticky;
     top: 0;
     z-index: 10;
-    background: rgba(15, 23, 42, 0.92);
+    background: var(--glass);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
 }
@@ -519,7 +547,7 @@ textarea {
 .chip {
     display: inline-block;
     background: rgba(139, 92, 246, 0.15);
-    color: #c4b5fd;
+    color: var(--accent-text);
     border-radius: 999px;
     padding: 3px 12px;
     font-size: 13px;
@@ -527,7 +555,7 @@ textarea {
 }
 
 .price {
-    color: #6ee7b7;
+    color: var(--success-text);
     font-weight: 700;
 }
 
@@ -630,15 +658,18 @@ textarea {
 }
 
 .avatar {
-    width: 84px;
-    height: 84px;
     flex-shrink: 0;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary), #06b6d4);
-    display: grid;
+    object-fit: cover;
+    background: var(--surface-2);
+}
+
+.avatar-initials {
+    display: inline-grid;
     place-items: center;
-    font-size: 36px;
+    color: white;
     font-weight: 800;
+    line-height: 1;
 }
 
 /* ===== Messenger ===== */
@@ -896,7 +927,7 @@ textarea {
 /* ===== Admin panel ===== */
 
 .nav-links a.nav-admin {
-    color: #fbbf24;
+    color: var(--warning-text);
 }
 
 .tabs {
@@ -1013,18 +1044,18 @@ textarea {
 
 .chip-admin {
     background: rgba(251, 191, 36, 0.15);
-    color: #fbbf24;
+    color: var(--warning-text);
     margin-right: 4px;
 }
 
 .chip-danger {
     background: rgba(239, 68, 68, 0.15);
-    color: #fca5a5;
+    color: var(--danger-text);
 }
 
 .chip-ok {
     background: rgba(16, 185, 129, 0.15);
-    color: #6ee7b7;
+    color: var(--success-text);
 }
 
 /* На телефоні таблиця перетворюється на картки */
@@ -1162,7 +1193,7 @@ textarea {
         z-index: 15;
         height: calc(var(--tabbar-h) + var(--safe-bottom));
         padding-bottom: var(--safe-bottom);
-        background: rgba(15, 23, 42, 0.96);
+        background: var(--glass);
         backdrop-filter: blur(10px);
         border-top: 1px solid var(--border);
     }
@@ -1185,7 +1216,7 @@ textarea {
     }
 
     .tab.active {
-        color: #c4b5fd;
+        color: var(--accent-text);
     }
 
     .tab-icon {
@@ -1327,7 +1358,7 @@ textarea {
 }
 
 .typing-text {
-    color: #c4b5fd;
+    color: var(--accent-text);
     font-style: italic;
 }
 

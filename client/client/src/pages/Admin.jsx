@@ -5,7 +5,7 @@ import api, { errorKey } from "../api";
 import { useAuth } from "../context/AuthContext";
 import Loader from "../components/Loader";
 
-const TABS = ["overview", "users", "ideas"];
+const TABS = ["overview", "users", "ideas", "reports"];
 
 function formatDate(value, lang) {
     return value ? new Date(value).toLocaleDateString(lang) : "—";
@@ -32,6 +32,8 @@ function Overview() {
         ["buyInterests", stats.interests.buy],
         ["conversations", stats.conversations],
         ["messages", stats.messages],
+        ["offers", stats.offers, `${stats.dealsAccepted} ${t("admin.dealsAccepted")}`],
+        ["openReports", stats.openReports],
         ["admins", stats.admins],
         ["blocked", stats.blocked]
     ];
@@ -293,6 +295,123 @@ function IdeasTab() {
     );
 }
 
+// Скарги користувачів на ідеї та профілі
+function ReportsTab() {
+    const { t, i18n } = useTranslation();
+    const [status, setStatus] = useState("open");
+    const [reports, setReports] = useState(null);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        let active = true;
+        api.get("/admin/reports", { params: { status } })
+            .then((res) => active && setReports(res.data))
+            .catch((err) => active && setError(errorKey(err)));
+        return () => {
+            active = false;
+        };
+    }, [status]);
+
+    const setReportStatus = async (report, next) => {
+        try {
+            await api.patch(`/admin/reports/${report._id}`, { status: next });
+            setReports((prev) => prev.filter((r) => r._id !== report._id));
+        } catch (err) {
+            setError(errorKey(err));
+        }
+    };
+
+    const deleteIdea = async (report) => {
+        if (!window.confirm(t("admin.confirmDeleteIdea", { title: report.idea.title }))) return;
+        try {
+            await api.delete(`/admin/ideas/${report.idea._id}`);
+            setReports((prev) => prev.filter((r) => r.idea?._id !== report.idea._id));
+        } catch (err) {
+            setError(errorKey(err));
+        }
+    };
+
+    const blockUser = async (report) => {
+        if (!window.confirm(t("admin.confirmBlock", { name: report.user.name }))) return;
+        try {
+            await api.patch(`/admin/users/${report.user._id}`, { blocked: true });
+            await setReportStatus(report, "resolved");
+        } catch (err) {
+            setError(errorKey(err));
+        }
+    };
+
+    return (
+        <>
+            <div className="segmented" role="tablist">
+                {["open", "resolved", "dismissed"].map((k) => (
+                    <button key={k} type="button" role="tab" aria-selected={status === k} className={status === k ? "active" : ""} onClick={() => setStatus(k)}>
+                        {t(`admin.reportStatus.${k}`)}
+                    </button>
+                ))}
+            </div>
+            {error && <p className="error">{t(error)}</p>}
+            {!reports ? (
+                <Loader />
+            ) : reports.length === 0 ? (
+                <p className="muted">{t("admin.noReports")}</p>
+            ) : (
+                <ul className="report-list">
+                    {reports.map((r) => (
+                        <li key={r._id} className="card">
+                            <div className="review-head">
+                                <span className="chip">{t(`report.reasons.${r.reason}`)}</span>
+                                <span className="tiny muted">{formatDate(r.createdAt, i18n.resolvedLanguage)}</span>
+                            </div>
+                            <p>
+                                {r.targetType === "idea" ? "💡 " : "👤 "}
+                                {r.targetType === "idea" ? (
+                                    r.idea ? <Link to={`/idea/${r.idea._id}`}>{r.idea.title}</Link> : <span className="muted">—</span>
+                                ) : r.user ? (
+                                    <Link to={`/profile/${r.user._id}`}>{r.user.name}</Link>
+                                ) : (
+                                    <span className="muted">—</span>
+                                )}
+                            </p>
+                            {r.text && <p className="offer-message">“{r.text}”</p>}
+                            <p className="tiny muted">
+                                {t("admin.reportedBy")}: {r.reporter?.name || "—"}
+                                {r.resolvedBy && ` · ${t("admin.handledBy")}: ${r.resolvedBy.name}`}
+                            </p>
+                            <div className="actions">
+                                {r.status === "open" ? (
+                                    <>
+                                        {r.targetType === "idea" && r.idea && (
+                                            <button type="button" className="btn btn-danger btn-small" onClick={() => deleteIdea(r)}>
+                                                {t("admin.deleteIdea")}
+                                            </button>
+                                        )}
+                                        {r.targetType === "user" && r.user && !r.user.blocked && (
+                                            <button type="button" className="btn btn-danger btn-small" onClick={() => blockUser(r)}>
+                                                {t("admin.block")}
+                                            </button>
+                                        )}
+                                        <button type="button" className="btn btn-success btn-small" onClick={() => setReportStatus(r, "resolved")}>
+                                            {t("admin.markResolved")}
+                                        </button>
+                                        <button type="button" className="btn btn-ghost btn-small" onClick={() => setReportStatus(r, "dismissed")}>
+                                            {t("admin.dismiss")}
+                                        </button>
+                                    </>
+                                ) : (
+                                    <button type="button" className="btn btn-ghost btn-small" onClick={() => setReportStatus(r, "open")}>
+                                        {t("admin.reopen")}
+                                    </button>
+                                )}
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </>
+    );
+}
+
 function Admin() {
     const { t } = useTranslation();
     const [tab, setTab] = useState(() => {
@@ -334,6 +453,7 @@ function Admin() {
             {tab === "overview" && <Overview />}
             {tab === "users" && <UsersTab />}
             {tab === "ideas" && <IdeasTab />}
+            {tab === "reports" && <ReportsTab />}
         </div>
     );
 }

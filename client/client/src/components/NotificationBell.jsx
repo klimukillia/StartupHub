@@ -7,8 +7,24 @@ import { disablePush, enablePush, getPushState, showLocalNotification } from "..
 
 const FALLBACK_POLL = 60000;
 
-const linkOf = (n) => (n.type === "message" ? `/messages/${n.conversation}` : `/idea/${n.idea?._id}`);
-const iconOf = (n) => ({ interest_invest: "💰", interest_buy: "🤝", message: "💬" })[n.type] || "🔔";
+function linkOf(n) {
+    if (n.type === "message") return `/messages/${n.conversation}`;
+    if (n.type === "offer_new") return "/offers";
+    if (n.type === "offer_accepted" || n.type === "offer_rejected") return "/offers?box=outgoing";
+    if (n.type === "review") return `/profile/${n.user}`;
+    return `/idea/${n.idea?._id}`;
+}
+const ICONS = {
+    interest_invest: "💰",
+    interest_buy: "🤝",
+    message: "💬",
+    offer_new: "📝",
+    offer_accepted: "✅",
+    offer_rejected: "❌",
+    review: "⭐",
+    new_idea: "💡"
+};
+const iconOf = (n) => ICONS[n.type] || "🔔";
 
 function timeAgo(date, lang) {
     const diff = (new Date(date) - Date.now()) / 1000;
@@ -31,6 +47,9 @@ function useDescribe() {
         const title = n.idea?.title || "…";
         if (n.type === "interest_invest") return t("notifications.invest", { title });
         if (n.type === "interest_buy") return t("notifications.buy", { title });
+        if (n.type.startsWith("offer_")) return t(`notifications.${n.type}`, { title });
+        if (n.type === "review") return n.text ? t("notifications.reviewText", { text: n.text }) : t("notifications.review");
+        if (n.type === "new_idea") return t("notifications.new_idea", { title });
         return n.count > 1 ? t("notifications.messages", { count: n.count, text: n.text }) : n.text;
     };
 }

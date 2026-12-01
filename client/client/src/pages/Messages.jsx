@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api, { errorKey } from "../api";
+import { formatSize, imageSrc, uploadAttachment } from "../images";
 import { useAuth } from "../context/AuthContext";
 import { useSocket, useSocketEvent } from "../context/SocketContext";
 
@@ -122,6 +123,11 @@ function Chat({ conversationId, typing, onlineUsers }) {
         [socket, conversationId]
     );
 
+    const append = (message) =>
+        setChat((prev) =>
+            prev.messages.some((m) => m._id === message._id) ? prev : { ...prev, messages: [...prev.messages, message] }
+        );
+
     const send = async (e) => {
         e.preventDefault();
         const value = text.trim();
@@ -131,16 +137,47 @@ function Chat({ conversationId, typing, onlineUsers }) {
         setTyping(false);
         try {
             const res = await api.post(`/conversations/${conversationId}/messages`, { text: value });
-            setChat((prev) =>
-                prev.messages.some((m) => m._id === res.data._id)
-                    ? prev
-                    : { ...prev, messages: [...prev.messages, res.data] }
-            );
+            append(res.data);
         } catch (err) {
             setText(value);
             setError(errorKey(err));
         }
     };
+
+    // Вкладення: фото або PDF — надсилається окремим повідомленням разом із набраним текстом
+    const fileRef = useRef(null);
+    const [uploading, setUploading] = useState(false);
+    const attach = async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        setError("");
+        setUploading(true);
+        try {
+            const uploaded = await uploadAttachment(file);
+            const value = text.trim();
+            const res = await api.post(`/conversations/${conversationId}/messages`, {
+                text: value,
+                attachment: uploaded._id
+            });
+            setText("");
+            append(res.data);
+        } catch (err) {
+            setError(err.code ? `errors.${err.code}` : errorKey(err));
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    // Співрозмовник прочитав — позначаємо наші повідомлення ✓✓
+    useSocketEvent("messages:read", ({ conversationId: cid }) => {
+        if (cid !== conversationId) return;
+        setChat((prev) =>
+            prev
+                ? { ...prev, messages: prev.messages.map((m) => (m.sender === user._id ? { ...m, readByOther: true } : m)) }
+                : prev
+        );
+    });
 
     if (error && !chat) return <p className="error pad">{t(error)}</p>;
     if (!chat) return <p className="muted pad">{t("common.loading")}</p>;
@@ -185,12 +222,35 @@ function Chat({ conversationId, typing, onlineUsers }) {
                 {chat.messages.length === 0 && <p className="muted center-text">{t("messages.noMessages")}</p>}
                 {chat.messages.map((m) => (
                     <div key={m._id} className={`bubble ${m.sender === user._id ? "mine" : ""}`}>
-                        <p>{m.text}</p>
-                        <span className="tiny">
+                        {m.attachment?.kind === "image" && (
+                            <a href={imageSrc(m.attachment.url)} target="_blank" rel="noopener noreferrer" className="bubble-image">
+                                <img src={imageSrc(m.attachment.url)} alt={t("messages.photo")} loading="lazy" />
+                            </a>
+                        )}
+                        {m.attachment?.kind === "file" && (
+                            <a href={imageSrc(m.attachment.url)} target="_blank" rel="noopener noreferrer" className="bubble-file">
+                                <span aria-hidden="true">📄</span>
+                                <span>
+                                    <strong>{m.attachment.name || "PDF"}</strong>
+                                    <span className="tiny"> · {formatSize(m.attachment.size || 0)}</span>
+                                </span>
+                            </a>
+                        )}
+                        {m.text && <p>{m.text}</p>}
+                        <span className="tiny bubble-meta">
                             {new Date(m.createdAt).toLocaleTimeString(i18n.resolvedLanguage, {
                                 hour: "2-digit",
                                 minute: "2-digit"
                             })}
+                            {m.sender === user._id && (
+                                <span
+                                    className={`ticks ${m.readByOther ? "read" : ""}`}
+                                    title={m.readByOther ? t("messages.read") : t("messages.delivered")}
+                                    aria-label={m.readByOther ? t("messages.read") : t("messages.delivered")}
+                                >
+                                    {m.readByOther ? "✓✓" : "✓"}
+                                </span>
+                            )}
                         </span>
                     </div>
                 ))}
@@ -207,6 +267,17 @@ function Chat({ conversationId, typing, onlineUsers }) {
             {error && <p className="error pad">{t(error)}</p>}
 
             <form className="chat-input" onSubmit={send}>
+                <button
+                    type="button"
+                    className="btn btn-ghost attach-button"
+                    aria-label={t("messages.attach")}
+                    title={t("messages.attach")}
+                    disabled={uploading}
+                    onClick={() => fileRef.current?.click()}
+                >
+                    {uploading ? "⏳" : "📎"}
+                </button>
+                <input ref={fileRef} type="file" accept="image/*,application/pdf" hidden onChange={attach} />
                 <input
                     value={text}
                     onChange={handleChange}

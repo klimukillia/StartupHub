@@ -9,7 +9,8 @@
     "logout": "Wyloguj",
     "menu": "Menu",
     "admin": "Admin",
-    "createShort": "Dodaj"
+    "createShort": "Dodaj",
+    "offers": "Oferty"
   },
   "landing": {
     "title": "Platforma pomysłów startupowych",
@@ -34,7 +35,7 @@
     "name": "Imię",
     "email": "Email",
     "password": "Hasło",
-    "passwordHint": "Minimum 6 znaków",
+    "passwordHint": "Minimum 8 znaków: wielka i mała litera, cyfra oraz znak specjalny",
     "role": "Jestem —",
     "submitLogin": "Zaloguj się",
     "submitRegister": "Utwórz konto",
@@ -54,7 +55,33 @@
     "sortPopular": "Najpopularniejsze",
     "empty": "Brak pomysłów.",
     "open": "Szczegóły",
-    "by": "Autor"
+    "by": "Autor",
+    "tabs": {
+      "all": "Wszystkie",
+      "favorites": "Ulubione"
+    },
+    "sort": "Sortowanie",
+    "sorts": {
+      "new": "Najnowsze",
+      "popular": "Najpopularniejsze",
+      "views": "Najczęściej oglądane",
+      "price_asc": "Cena: rosnąco",
+      "price_desc": "Cena: malejąco",
+      "relevance": "Trafność"
+    },
+    "filters": "Filtry",
+    "forSale": "Tylko pomysły na sprzedaż",
+    "price": "Cena, $",
+    "min": "od",
+    "max": "do",
+    "reset": "Wyczyść filtry",
+    "found_one": "Znaleziono {{count}} pomysł",
+    "found_few": "Znaleziono {{count}} pomysły",
+    "found_many": "Znaleziono {{count}} pomysłów",
+    "found_other": "Znaleziono {{count}} pomysłu",
+    "loadMore": "Pokaż więcej",
+    "recommended": "Może Cię zainteresować",
+    "allIdeas": "Wszystkie pomysły"
   },
   "categories": {
     "it": "IT",
@@ -86,7 +113,9 @@
     "message": "Napisz",
     "loginToInteract": "Zaloguj się, aby zgłosić zainteresowanie lub napisać do autora.",
     "yourIdea": "To Twój pomysł",
-    "notFound": "Nie znaleziono pomysłu"
+    "notFound": "Nie znaleziono pomysłu",
+    "views": "Wyświetlenia",
+    "similar": "Podobne pomysły"
   },
   "form": {
     "createTitle": "Nowy pomysł startupowy",
@@ -97,7 +126,12 @@
     "price": "Cena sprzedaży, $ (opcjonalnie)",
     "create": "Opublikuj",
     "save": "Zapisz",
-    "cancel": "Anuluj"
+    "cancel": "Anuluj",
+    "stage": "Etap rozwoju",
+    "fundingGoal": "Potrzebne inwestycje, $ (opcjonalnie)",
+    "team": "Zespół",
+    "teamHint": "Kto pracuje nad projektem: role, doświadczenie",
+    "website": "Strona lub prototyp"
   },
   "profile": {
     "edit": "Edytuj profil",
@@ -126,7 +160,11 @@
     "deletedUser": "Usunięty użytkownik",
     "typing": "pisze…",
     "online": "online",
-    "offline": "offline"
+    "offline": "offline",
+    "photo": "Zdjęcie",
+    "attach": "Załącz zdjęcie lub PDF",
+    "read": "Przeczytane",
+    "delivered": "Wysłane"
   },
   "common": {
     "loading": "Ładowanie…",
@@ -142,14 +180,27 @@
     "network": "Serwer niedostępny. Sprawdź, czy backend jest uruchomiony.",
     "generic": "Wystąpił błąd. Spróbuj ponownie.",
     "blocked": "Twoje konto zostało zablokowane przez administratora.",
-    "self_action": "Tej operacji nie można wykonać na własnym koncie."
+    "self_action": "Tej operacji nie można wykonać na własnym koncie.",
+    "invalid_image": "Nie udało się wgrać obrazu. Obsługiwane: JPG, PNG, WebP.",
+    "offer_pending": "Już wysłałeś taką ofertę — poczekaj na odpowiedź.",
+    "idea_sold": "Ten pomysł został już sprzedany.",
+    "offer_closed": "Na tę ofertę już odpowiedziano.",
+    "review_not_allowed": "Opinię można wystawić tylko po rozmowie lub transakcji.",
+    "wrong_password": "Nieprawidłowe obecne hasło.",
+    "reset_invalid": "Link jest nieprawidłowy lub wygasł.",
+    "weak_password": "Hasło jest za słabe: wymagane minimum 8 znaków, wielka i mała litera, cyfra oraz znak specjalny.",
+    "too_many_requests": "Zbyt wiele prób. Odczekaj kilka minut i spróbuj ponownie.",
+    "too_large": "Plik jest za duży: zdjęcie — do 2 MB, PDF — do 5 MB.",
+    "email_not_verified": "Najpierw potwierdź email — link jest w wiadomości.",
+    "verify_invalid": "Link jest nieprawidłowy lub wygasł."
   },
   "admin": {
     "title": "Panel administratora",
     "tabs": {
       "overview": "Przegląd",
       "users": "Użytkownicy",
-      "ideas": "Pomysły"
+      "ideas": "Pomysły",
+      "reports": "Zgłoszenia"
     },
     "thisWeek": "w tym tygodniu",
     "stats": {
@@ -160,7 +211,9 @@
       "conversations": "Rozmowy",
       "messages": "Wiadomości",
       "admins": "Administratorzy",
-      "blocked": "Zablokowani"
+      "blocked": "Zablokowani",
+      "offers": "Oferty",
+      "openReports": "Nowe zgłoszenia"
     },
     "byCategory": "Pomysły według kategorii",
     "searchUsers": "Szukaj po imieniu lub emailu…",
@@ -180,7 +233,20 @@
     "confirmRemoveAdmin": "Odebrać {{name}} uprawnienia administratora?",
     "confirmDeleteUser": "Usunąć {{name}} na zawsze? Zostaną też usunięte pomysły ({{count}}) i czaty.",
     "confirmDeleteIdea": "Usunąć pomysł „{{title}}”?",
-    "nothingFound": "Nic nie znaleziono."
+    "nothingFound": "Nic nie znaleziono.",
+    "dealsAccepted": "przyjętych",
+    "reportStatus": {
+      "open": "Nowe",
+      "resolved": "Rozwiązane",
+      "dismissed": "Odrzucone"
+    },
+    "noReports": "Brak zgłoszeń.",
+    "reportedBy": "Zgłaszający",
+    "handledBy": "Rozpatrzył",
+    "deleteIdea": "Usuń pomysł",
+    "markResolved": "Rozwiązane",
+    "dismiss": "Odrzuć zgłoszenie",
+    "reopen": "Przywróć"
   },
   "pwa": {
     "installTitle": "Zainstaluj StartupHub",
@@ -199,6 +265,153 @@
     "messages": "Nowe wiadomości: {{count}} · {{text}}",
     "pushOn": "🔔 Włącz powiadomienia push",
     "pushOff": "Wyłącz powiadomienia push",
-    "pushDenied": "Powiadomienia push są zablokowane w ustawieniach przeglądarki."
+    "pushDenied": "Powiadomienia push są zablokowane w ustawieniach przeglądarki.",
+    "offer_new": "wysłał(a) ofertę dotyczącą „{{title}}”",
+    "offer_accepted": "przyjął(a) Twoją ofertę dotyczącą „{{title}}”",
+    "offer_rejected": "odrzucił(a) Twoją ofertę dotyczącą „{{title}}”",
+    "review": "wystawił(a) Ci opinię",
+    "reviewText": "wystawił(a) opinię: „{{text}}”",
+    "new_idea": "opublikował(a) nowy pomysł „{{title}}”"
+  },
+  "favorites": {
+    "add": "Dodaj do ulubionych",
+    "remove": "Usuń z ulubionych",
+    "empty": "Brak ulubionych. Kliknij ♡ na karcie pomysłu."
+  },
+  "images": {
+    "upload": "Dodaj zdjęcie",
+    "change": "Zmień zdjęcie",
+    "remove": "Usuń",
+    "cover": "Okładka",
+    "avatar": "Zmień awatar"
+  },
+  "offers": {
+    "title": "Oferty",
+    "make": "Złóż ofertę",
+    "sent": "Oferta wysłana! Autor dostanie powiadomienie.",
+    "myOffers": "Moje oferty",
+    "type": "Rodzaj oferty",
+    "types": {
+      "invest": "Inwestycja",
+      "buy": "Zakup pomysłu"
+    },
+    "amount": "Kwota, $",
+    "share": "Udział, %",
+    "askingPrice": "Cena podana przez autora",
+    "message": "Wiadomość do autora (opcjonalnie)",
+    "send": "Wyślij",
+    "sold": "Sprzedany",
+    "incomingLink": "oferty dotyczące Twoich pomysłów",
+    "incoming": "Otrzymane",
+    "outgoing": "Wysłane",
+    "empty_incoming": "Nie masz jeszcze ofert.",
+    "empty_outgoing": "Nie wysłałeś jeszcze ofert. Otwórz pomysł i kliknij „Złóż ofertę”.",
+    "from": "Od",
+    "to": "Do",
+    "forShare": "za {{share}}% udziałów",
+    "accept": "Przyjmij",
+    "reject": "Odrzuć",
+    "withdraw": "Wycofaj",
+    "confirmAccept_invest": "Przyjąć ofertę inwestycji?",
+    "confirmAccept_buy": "Przyjąć ofertę zakupu? Pomysł zostanie oznaczony jako sprzedany, a inne oferty zakupu odrzucone.",
+    "status": {
+      "pending": "Oczekuje",
+      "accepted": "Przyjęta",
+      "rejected": "Odrzucona",
+      "withdrawn": "Wycofana"
+    }
+  },
+  "report": {
+    "button": "Zgłoś",
+    "title_idea": "Zgłoszenie pomysłu",
+    "title_user": "Zgłoszenie użytkownika",
+    "reason": "Powód",
+    "reasons": {
+      "spam": "Spam lub reklama",
+      "fraud": "Oszustwo",
+      "offensive": "Obraźliwe treści",
+      "other": "Inne"
+    },
+    "details": "Szczegóły (opcjonalnie)",
+    "submit": "Wyślij zgłoszenie",
+    "sent": "Dziękujemy! Zgłoszenie trafiło do administratorów."
+  },
+  "reviews": {
+    "title": "Opinie",
+    "count_one": "{{count}} opinia",
+    "count_few": "{{count}} opinie",
+    "count_many": "{{count}} opinii",
+    "count_other": "{{count}} opinii",
+    "leave": "Wystaw opinię",
+    "editYours": "Zmień swoją opinię",
+    "rating": "Ocena",
+    "placeholder": "Jak przebiegła współpraca?",
+    "submit": "Zapisz opinię",
+    "notAllowed": "Opinię można wystawić po rozmowie lub transakcji z tym użytkownikiem.",
+    "empty": "Brak opinii.",
+    "confirmDelete": "Usunąć Twoją opinię?",
+    "pickRating": "Wybierz ocenę od 1 do 5 gwiazdek."
+  },
+  "stats": {
+    "title": "Statystyki Twoich pomysłów",
+    "views": "Wyświetlenia",
+    "invest": "Inwestorzy",
+    "buy": "Kupujący",
+    "favorites": "W ulubionych",
+    "viewsDaily": "Wyświetlenia z 14 dni",
+    "interestsDaily": "Nowe zainteresowania z 14 dni",
+    "idea": "Pomysł"
+  },
+  "password": {
+    "change": "Zmień hasło",
+    "current": "Obecne hasło",
+    "new": "Nowe hasło",
+    "changed": "Hasło zmienione. Na innych urządzeniach trzeba będzie zalogować się ponownie.",
+    "forgotLink": "Nie pamiętasz hasła?",
+    "forgotTitle": "Odzyskiwanie hasła",
+    "forgotHint": "Podaj email konta — wyślemy link do ustawienia nowego hasła.",
+    "sendLink": "Wyślij link",
+    "sent": "Jeśli konto z tym adresem istnieje, wysłaliśmy link. Jest ważny 1 godzinę.",
+    "devNote": "Tryb deweloperski: poczta nie jest skonfigurowana, link jest tutaj:",
+    "devLink": "ustaw nowe hasło",
+    "resetTitle": "Nowe hasło",
+    "repeat": "Powtórz hasło",
+    "save": "Zapisz i zaloguj",
+    "mismatch": "Hasła nie są zgodne.",
+    "requestNew": "Poproś o nowy link",
+    "show": "Pokaż hasło",
+    "hide": "Ukryj hasło",
+    "ruleOk": "spełnione",
+    "rules": {
+      "length": "Minimum 8 znaków",
+      "upper": "Wielka litera (A–Z)",
+      "lower": "Mała litera (a–z)",
+      "digit": "Cyfra (0–9)",
+      "symbol": "Znak specjalny (! @ # $ % … )"
+    }
+  },
+  "theme": {
+    "light": "Jasny motyw",
+    "dark": "Ciemny motyw"
+  },
+  "verify": {
+    "banner": "Potwierdź email {{email}} — wysłaliśmy wiadomość z linkiem.",
+    "resend": "Wyślij ponownie",
+    "resent": "Wiadomość wysłana.",
+    "devLink": "(tryb deweloperski: potwierdź teraz)",
+    "done": "Email potwierdzony",
+    "doneText": "Dziękujemy! Twój profil jest teraz potwierdzony.",
+    "failed": "Nie udało się potwierdzić emaila",
+    "verified": "Email potwierdzony"
+  },
+  "stages": {
+    "idea": "💡 Pomysł",
+    "prototype": "🛠 Prototyp",
+    "mvp": "🚀 MVP",
+    "revenue": "💵 Jest sprzedaż"
+  },
+  "subscriptions": {
+    "title": "Powiadomienia o nowych pomysłach",
+    "hint": "Wybierz kategorie — damy znać, gdy pojawi się w nich nowy pomysł."
   }
 }

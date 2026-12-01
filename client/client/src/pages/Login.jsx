@@ -51,6 +51,10 @@ function Login() {
                         />
                     </label>
 
+                    <Link to="/forgot-password" className="small forgot-link">
+                        {t("password.forgotLink")}
+                    </Link>
+
                     {error && <p className="error">{t(error)}</p>}
 
                     <button type="submit" className="btn btn-primary" disabled={busy}>

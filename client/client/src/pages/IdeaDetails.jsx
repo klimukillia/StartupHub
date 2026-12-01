@@ -5,6 +5,49 @@ import api, { errorKey } from "../api";
 import { useAuth } from "../context/AuthContext";
 import Loader from "../components/Loader";
 import { formatPrice } from "../utils";
+import { imageSrc } from "../images";
+import IdeaCard, { FavoriteButton } from "../components/IdeaCard";
+import OfferDialog from "../components/OfferDialog";
+import ReportButton from "../components/ReportButton";
+import { Avatar } from "../components/ui";
+
+// «Схожі ідеї» внизу сторінки
+function SimilarIdeas({ id }) {
+    const { t } = useTranslation();
+    const [items, setItems] = useState([]);
+    useEffect(() => {
+        let active = true;
+        api.get(`/ideas/${id}/similar`)
+            .then((res) => active && setItems(res.data))
+            .catch(() => {});
+        return () => {
+            active = false;
+        };
+    }, [id]);
+    if (items.length === 0) return null;
+    return (
+        <section>
+            <h2>{t("idea.similar")}</h2>
+            <div className="grid">
+                {items.map((i) => (
+                    <IdeaCard key={i._id} idea={i} />
+                ))}
+            </div>
+        </section>
+    );
+}
+
+// Перегляд зараховується один раз за сесію браузера
+function recordView(id) {
+    try {
+        const key = `viewed:${id}`;
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, "1");
+    } catch {
+        /* приватний режим — просто рахуємо */
+    }
+    api.post(`/ideas/${id}/view`).catch(() => {});
+}
 
 function IdeaDetails() {
     const { id } = useParams();
@@ -15,6 +58,11 @@ function IdeaDetails() {
     const [idea, setIdea] = useState(null);
     const [notFound, setNotFound] = useState(false);
     const [error, setError] = useState("");
+    const [offerOpen, setOfferOpen] = useState(false);
+
+    useEffect(() => {
+        recordView(id);
+    }, [id]);
 
     useEffect(() => {
         api.get(`/ideas/${id}`)
@@ -82,7 +130,17 @@ function IdeaDetails() {
 
             <div className="details-layout">
                 <article className="card">
-                    <span className="chip">{t(`categories.${idea.category || "other"}`)}</span>
+                    {idea.image && (
+                        <img className="idea-hero" src={imageSrc(idea.image)} alt={idea.title} />
+                    )}
+                    <div className="idea-card-top">
+                        <span className="chip">{t(`categories.${idea.category || "other"}`)}</span>
+                        {idea.sold && <span className="chip chip-sold">{t("offers.sold")}</span>}
+                        <span className="small muted">
+                            👁 {idea.views || 0} · ♥ {idea.favoritesCount || 0}
+                        </span>
+                        {user && !isOwner && <FavoriteButton key={idea._id + String(idea.isFavorite)} idea={idea} />}
+                    </div>
                     <h1 className="idea-title">{idea.title}</h1>
                     <p className="description">{idea.description}</p>
 
@@ -91,7 +149,10 @@ function IdeaDetails() {
                             <dt>{t("idea.author")}</dt>
                             <dd>
                                 {idea.owner ? (
-                                    <Link to={`/profile/${idea.owner._id}`}>{idea.owner.name}</Link>
+                                    <Link to={`/profile/${idea.owner._id}`} className="user-inline">
+                                        <Avatar user={idea.owner} size={24} />
+                                        {idea.owner.name}
+                                    </Link>
                                 ) : (
                                     idea.author || "—"
                                 )}
@@ -105,7 +166,40 @@ function IdeaDetails() {
                             <dt>{t("idea.price")}</dt>
                             <dd>{price || t("idea.noPrice")}</dd>
                         </div>
+                        <div>
+                            <dt>{t("form.stage")}</dt>
+                            <dd>
+                                <span className={`stage stage-${idea.stage || "idea"}`}>{t(`stages.${idea.stage || "idea"}`)}</span>
+                            </dd>
+                        </div>
+                        {idea.fundingGoal ? (
+                            <div>
+                                <dt>{t("form.fundingGoal")}</dt>
+                                <dd>{formatPrice(idea.fundingGoal, i18n.resolvedLanguage)}</dd>
+                            </div>
+                        ) : null}
                     </dl>
+
+                    {idea.team && (
+                        <div className="idea-extra">
+                            <h3>👥 {t("form.team")}</h3>
+                            <p>{idea.team}</p>
+                        </div>
+                    )}
+                    {idea.website && (
+                        <p className="idea-extra">
+                            🔗{" "}
+                            <a href={idea.website} target="_blank" rel="noopener noreferrer nofollow">
+                                {idea.website.replace(/^https?:\/\//, "")}
+                            </a>
+                        </p>
+                    )}
+
+                    {user && !isOwner && (
+                        <div className="actions">
+                            <ReportButton targetType="idea" targetId={idea._id} />
+                        </div>
+                    )}
 
                     {canManage && (
                         <div className="actions">
@@ -142,7 +236,11 @@ function IdeaDetails() {
                         </p>
                     )}
 
-                    {user && isOwner && <p className="muted">{t("idea.yourIdea")}</p>}
+                    {user && isOwner && (
+                        <p className="muted">
+                            {t("idea.yourIdea")} · <Link to="/offers">{t("offers.incomingLink")}</Link>
+                        </p>
+                    )}
 
                     {user && !isOwner && (
                         <div className="interest-buttons">
@@ -161,6 +259,11 @@ function IdeaDetails() {
                                     </button>
                                 );
                             })}
+                            {idea.owner && (
+                                <button type="button" className="btn btn-success" onClick={() => setOfferOpen(true)}>
+                                    📝 {t("offers.make")}
+                                </button>
+                            )}
                             {idea.owner && (
                                 <button type="button" className="btn btn-ghost" onClick={() => startChat(idea.owner._id)}>
                                     💬 {t("idea.messageAuthor")}
@@ -186,7 +289,10 @@ function IdeaDetails() {
                                         <ul className="user-list">
                                             {list.map((u) => (
                                                 <li key={`${u._id}-${u.type}`}>
-                                                    <Link to={`/profile/${u._id}`}>{u.name}</Link>
+                                                    <Link to={`/profile/${u._id}`} className="user-inline">
+                                                        <Avatar user={u} size={28} />
+                                                        {u.name}
+                                                    </Link>
                                                     {isOwner && (
                                                         <button
                                                             type="button"
@@ -205,6 +311,8 @@ function IdeaDetails() {
                     )}
                 </aside>
             </div>
+            <SimilarIdeas id={idea._id} />
+            {offerOpen && <OfferDialog idea={idea} onClose={() => setOfferOpen(false)} />}
         </div>
     );
 }

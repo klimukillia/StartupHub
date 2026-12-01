@@ -6,6 +6,60 @@ import { useAuth } from "../context/AuthContext";
 import { LANGUAGES } from "../i18n";
 import IdeaCard from "../components/IdeaCard";
 import Loader from "../components/Loader";
+import AuthorStats from "../components/AuthorStats";
+import CategorySubscriptions from "../components/CategorySubscriptions";
+import PasswordInput from "../components/PasswordInput";
+import { isStrongPassword } from "../password";
+import Reviews from "../components/Reviews";
+import ReportButton from "../components/ReportButton";
+import { Avatar, ImagePicker, Stars } from "../components/ui";
+
+// Зміна пароля (лише у власному профілі)
+function ChangePassword() {
+    const { t } = useTranslation();
+    const [open, setOpen] = useState(false);
+    const [current, setCurrent] = useState("");
+    const [next, setNext] = useState("");
+    const [msg, setMsg] = useState(null);
+
+    const submit = async (e) => {
+        e.preventDefault();
+        if (!isStrongPassword(next)) return setMsg({ ok: false, text: "errors.weak_password" });
+        setMsg(null);
+        try {
+            const res = await api.post("/auth/change-password", { currentPassword: current, newPassword: next });
+            localStorage.setItem("token", res.data.token);
+            setCurrent("");
+            setNext("");
+            setMsg({ ok: true, text: "password.changed" });
+        } catch (err) {
+            setMsg({ ok: false, text: errorKey(err) });
+        }
+    };
+
+    if (!open) {
+        return (
+            <button type="button" className="btn btn-ghost" onClick={() => setOpen(true)}>
+                🔑 {t("password.change")}
+            </button>
+        );
+    }
+    return (
+        <form className="card form narrow-form" onSubmit={submit}>
+            <h3>{t("password.change")}</h3>
+            <label>
+                {t("password.current")}
+                <input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+            </label>
+            <PasswordInput label={t("password.new")} value={next} onChange={setNext} />
+            {msg && <p className={msg.ok ? "success" : "error"}>{t(msg.text)}</p>}
+            <div className="actions">
+                <button type="submit" className="btn btn-primary btn-small">{t("profile.save")}</button>
+                <button type="button" className="btn btn-ghost btn-small" onClick={() => setOpen(false)}>{t("form.cancel")}</button>
+            </div>
+        </form>
+    );
+}
 
 function Profile() {
     const { id } = useParams();
@@ -19,6 +73,7 @@ function Profile() {
     const [form, setForm] = useState({});
     const [error, setError] = useState("");
     const [notice, setNotice] = useState("");
+    const [rating, setRating] = useState(null);
 
     const isMe = user && user._id === id;
 
@@ -68,14 +123,28 @@ function Profile() {
     if (!data) return error ? <p className="page error">{t(error)}</p> : <Loader />;
 
     const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+
+    // Аватар зберігається одразу після завантаження
+    const changeAvatar = async (url) => {
+        setError("");
+        try {
+            const res = await api.put("/users/me", { avatar: url });
+            setUser(res.data);
+            setData((prev) => ({ ...prev, user: res.data }));
+        } catch (err) {
+            setError(errorKey(err));
+        }
+    };
     const profile = data.user;
 
     return (
         <div className="page">
             <section className="card profile-header">
-                <div className="avatar" aria-hidden="true">
-                    {profile.name.charAt(0).toUpperCase()}
-                </div>
+                {editing ? (
+                    <ImagePicker value={profile.avatar} onChange={changeAvatar} round label={t("images.avatar")} />
+                ) : (
+                    <Avatar user={profile} size={96} />
+                )}
 
                 {editing ? (
                     <form className="form grow" onSubmit={save}>
@@ -120,9 +189,23 @@ function Profile() {
                     </form>
                 ) : (
                     <div className="grow">
-                        <h1>{profile.name}</h1>
+                        <h1>
+                            {profile.name}
+                            {profile.emailVerified && (
+                                <span className="verified-badge" title={t("verify.verified")} aria-label={t("verify.verified")}>
+                                    ✓
+                                </span>
+                            )}
+                        </h1>
+                        {rating?.count > 0 && (
+                            <p className="rating-summary">
+                                <Stars value={rating.avg} />
+                                <strong>{rating.avg.toFixed(1)}</strong>
+                                <span className="muted small">{t("reviews.count", { count: rating.count })}</span>
+                            </p>
+                        )}
                         <p className="muted small">
-                            {t(`roles.${profile.role || "both"}`)} · {isMe && `${profile.email} · `}
+                            {t(`roles.${profile.role || "both"}`)} · {isMe && `${user.email} · `}
                             {t("profile.since")} {new Date(profile.createdAt).toLocaleDateString(i18n.resolvedLanguage)}
                         </p>
                         <p>{profile.bio || <span className="muted">{t("profile.noBio")}</span>}</p>
@@ -138,6 +221,13 @@ function Profile() {
                                     💬 {t("profile.write")}
                                 </button>
                             )}
+                            {isMe && (
+                                <Link to="/ideas?tab=favorites" className="btn btn-ghost">
+                                    ♥ {t("ideas.tabs.favorites")}
+                                </Link>
+                            )}
+                            {isMe && <ChangePassword />}
+                            {user && !isMe && <ReportButton targetType="user" targetId={profile._id} />}
                         </div>
                     </div>
                 )}
@@ -145,6 +235,9 @@ function Profile() {
 
             {notice && <p className="success">{t(notice)}</p>}
             {error && <p className="error">{t(error)}</p>}
+
+            {isMe && <CategorySubscriptions />}
+            {isMe && <AuthorStats />}
 
             <h2>
                 {t("profile.ideas")} ({data.ideas.length})
@@ -154,7 +247,7 @@ function Profile() {
             ) : (
                 <div className="grid">
                     {data.ideas.map((idea) => (
-                        <IdeaCard key={idea._id} idea={idea} showAuthor={false} />
+                        <IdeaCard key={idea._id} idea={idea} showAuthor={false} hideFavorite={isMe} />
                     ))}
                 </div>
             )}
@@ -178,6 +271,8 @@ function Profile() {
                     )}
                 </>
             )}
+
+            <Reviews userId={id} onRating={setRating} />
         </div>
     );
 }

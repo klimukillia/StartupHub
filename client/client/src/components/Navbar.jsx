@@ -8,6 +8,24 @@ import TabBar from "./TabBar";
 import NotificationBell from "./NotificationBell";
 import { useSocket, useSocketEvent } from "../context/SocketContext";
 import { disablePush } from "../push";
+import { currentTheme, setTheme } from "../theme";
+
+function ThemeToggle() {
+    const { t } = useTranslation();
+    const [theme, setLocal] = useState(currentTheme);
+    const next = theme === "dark" ? "light" : "dark";
+    return (
+        <button
+            type="button"
+            className="theme-toggle"
+            aria-label={t(`theme.${next}`)}
+            title={t(`theme.${next}`)}
+            onClick={() => setLocal(setTheme(next))}
+        >
+            {theme === "dark" ? "☀️" : "🌙"}
+        </button>
+    );
+}
 
 function LanguageSwitcher() {
     const { i18n } = useTranslation();
@@ -113,6 +131,7 @@ function Navbar() {
                                     {t("nav.messages")}
                                     {unread > 0 && <span className="badge">{unread}</span>}
                                 </NavLink>
+                                <NavLink to="/offers">{t("nav.offers")}</NavLink>
                                 <NavLink to={`/profile/${user._id}`} className="tab-dup">{t("nav.profile")}</NavLink>
                                 {user.isAdmin && (
                                     <NavLink to="/admin" className="nav-admin">
@@ -133,6 +152,7 @@ function Navbar() {
                         )}
 
                         <LanguageSwitcher />
+                        <ThemeToggle />
                     </nav>
                 </div>
             </header>

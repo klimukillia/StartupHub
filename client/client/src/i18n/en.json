@@ -9,7 +9,8 @@
     "logout": "Log out",
     "menu": "Menu",
     "admin": "Admin",
-    "createShort": "Add"
+    "createShort": "Add",
+    "offers": "Offers"
   },
   "landing": {
     "title": "A platform for startup ideas",
@@ -34,7 +35,7 @@
     "name": "Name",
     "email": "Email",
     "password": "Password",
-    "passwordHint": "At least 6 characters",
+    "passwordHint": "At least 8 characters: upper- and lowercase letter, digit and symbol",
     "role": "I am —",
     "submitLogin": "Log in",
     "submitRegister": "Create account",
@@ -54,7 +55,31 @@
     "sortPopular": "Most popular",
     "empty": "No ideas yet.",
     "open": "Details",
-    "by": "Author"
+    "by": "Author",
+    "tabs": {
+      "all": "All",
+      "favorites": "Favorites"
+    },
+    "sort": "Sort",
+    "sorts": {
+      "new": "Newest",
+      "popular": "Most popular",
+      "views": "Most viewed",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low",
+      "relevance": "Relevance"
+    },
+    "filters": "Filters",
+    "forSale": "Only ideas for sale",
+    "price": "Price, $",
+    "min": "min",
+    "max": "max",
+    "reset": "Reset filters",
+    "found_one": "{{count}} idea found",
+    "found_other": "{{count}} ideas found",
+    "loadMore": "Load more",
+    "recommended": "You might like",
+    "allIdeas": "All ideas"
   },
   "categories": {
     "it": "IT",
@@ -86,7 +111,9 @@
     "message": "Message",
     "loginToInteract": "Log in to show interest or message the author.",
     "yourIdea": "This is your idea",
-    "notFound": "Idea not found"
+    "notFound": "Idea not found",
+    "views": "Views",
+    "similar": "Similar ideas"
   },
   "form": {
     "createTitle": "New startup idea",
@@ -97,7 +124,12 @@
     "price": "Sale price, $ (optional)",
     "create": "Publish",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "stage": "Stage",
+    "fundingGoal": "Funding needed, $ (optional)",
+    "team": "Team",
+    "teamHint": "Who is working on it: roles, experience",
+    "website": "Website or prototype"
   },
   "profile": {
     "edit": "Edit profile",
@@ -126,7 +158,11 @@
     "deletedUser": "Deleted user",
     "typing": "typing…",
     "online": "online",
-    "offline": "offline"
+    "offline": "offline",
+    "photo": "Photo",
+    "attach": "Attach a photo or PDF",
+    "read": "Read",
+    "delivered": "Sent"
   },
   "common": {
     "loading": "Loading…",
@@ -142,14 +178,27 @@
     "network": "Server is unavailable. Make sure the backend is running.",
     "generic": "Something went wrong. Please try again.",
     "blocked": "Your account has been blocked by an administrator.",
-    "self_action": "This action can't be applied to your own account."
+    "self_action": "This action can't be applied to your own account.",
+    "invalid_image": "Couldn’t upload the image. Use JPG, PNG or WebP.",
+    "offer_pending": "You’ve already sent this offer — wait for a reply.",
+    "idea_sold": "This idea has already been sold.",
+    "offer_closed": "This offer has already been answered.",
+    "review_not_allowed": "You can only review after chatting or a deal.",
+    "wrong_password": "Current password is incorrect.",
+    "reset_invalid": "The link is invalid or has expired.",
+    "weak_password": "Password is too weak: use at least 8 characters with an upper- and lowercase letter, a digit and a symbol.",
+    "too_many_requests": "Too many attempts. Please wait a few minutes and try again.",
+    "too_large": "File is too large: photos up to 2 MB, PDF up to 5 MB.",
+    "email_not_verified": "Please confirm your email first — the link is in your inbox.",
+    "verify_invalid": "The link is invalid or has expired."
   },
   "admin": {
     "title": "Admin panel",
     "tabs": {
       "overview": "Overview",
       "users": "Users",
-      "ideas": "Ideas"
+      "ideas": "Ideas",
+      "reports": "Reports"
     },
     "thisWeek": "this week",
     "stats": {
@@ -160,7 +209,9 @@
       "conversations": "Conversations",
       "messages": "Messages",
       "admins": "Admins",
-      "blocked": "Blocked"
+      "blocked": "Blocked",
+      "offers": "Offers",
+      "openReports": "New reports"
     },
     "byCategory": "Ideas by category",
     "searchUsers": "Search by name or email…",
@@ -180,7 +231,20 @@
     "confirmRemoveAdmin": "Remove admin rights from {{name}}?",
     "confirmDeleteUser": "Delete {{name}} permanently? Their ideas ({{count}}) and chats will be deleted too.",
     "confirmDeleteIdea": "Delete the idea “{{title}}”?",
-    "nothingFound": "Nothing found."
+    "nothingFound": "Nothing found.",
+    "dealsAccepted": "accepted",
+    "reportStatus": {
+      "open": "New",
+      "resolved": "Resolved",
+      "dismissed": "Dismissed"
+    },
+    "noReports": "No reports.",
+    "reportedBy": "Reported by",
+    "handledBy": "Handled by",
+    "deleteIdea": "Delete idea",
+    "markResolved": "Resolved",
+    "dismiss": "Dismiss",
+    "reopen": "Reopen"
   },
   "pwa": {
     "installTitle": "Install StartupHub",
@@ -199,6 +263,151 @@
     "messages": "{{count}} new messages · {{text}}",
     "pushOn": "🔔 Enable push notifications",
     "pushOff": "Disable push notifications",
-    "pushDenied": "Push notifications are blocked in your browser settings."
+    "pushDenied": "Push notifications are blocked in your browser settings.",
+    "offer_new": "sent an offer for “{{title}}”",
+    "offer_accepted": "accepted your offer for “{{title}}”",
+    "offer_rejected": "declined your offer for “{{title}}”",
+    "review": "left you a review",
+    "reviewText": "left a review: “{{text}}”",
+    "new_idea": "posted a new idea “{{title}}”"
+  },
+  "favorites": {
+    "add": "Add to favorites",
+    "remove": "Remove from favorites",
+    "empty": "No favorites yet. Tap ♡ on an idea card."
+  },
+  "images": {
+    "upload": "Upload photo",
+    "change": "Change photo",
+    "remove": "Remove",
+    "cover": "Cover image",
+    "avatar": "Change avatar"
+  },
+  "offers": {
+    "title": "Offers",
+    "make": "Make an offer",
+    "sent": "Offer sent! The author will be notified.",
+    "myOffers": "My offers",
+    "type": "Offer type",
+    "types": {
+      "invest": "Investment",
+      "buy": "Buy the idea"
+    },
+    "amount": "Amount, $",
+    "share": "Equity, %",
+    "askingPrice": "Author’s asking price",
+    "message": "Message to the author (optional)",
+    "send": "Send",
+    "sold": "Sold",
+    "incomingLink": "offers on your ideas",
+    "incoming": "Received",
+    "outgoing": "Sent",
+    "empty_incoming": "You haven’t received any offers yet.",
+    "empty_outgoing": "You haven’t sent any offers yet. Open an idea and tap “Make an offer”.",
+    "from": "From",
+    "to": "To",
+    "forShare": "for {{share}}% equity",
+    "accept": "Accept",
+    "reject": "Decline",
+    "withdraw": "Withdraw",
+    "confirmAccept_invest": "Accept this investment offer?",
+    "confirmAccept_buy": "Accept this purchase offer? The idea will be marked as sold and other purchase offers declined.",
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Declined",
+      "withdrawn": "Withdrawn"
+    }
+  },
+  "report": {
+    "button": "Report",
+    "title_idea": "Report idea",
+    "title_user": "Report user",
+    "reason": "Reason",
+    "reasons": {
+      "spam": "Spam or advertising",
+      "fraud": "Fraud",
+      "offensive": "Offensive content",
+      "other": "Other"
+    },
+    "details": "Details (optional)",
+    "submit": "Send report",
+    "sent": "Thank you! The report was sent to the administrators."
+  },
+  "reviews": {
+    "title": "Reviews",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews",
+    "leave": "Leave a review",
+    "editYours": "Edit your review",
+    "rating": "Rating",
+    "placeholder": "How did the collaboration go?",
+    "submit": "Save review",
+    "notAllowed": "You can review this user after chatting or making a deal with them.",
+    "empty": "No reviews yet.",
+    "confirmDelete": "Delete your review?",
+    "pickRating": "Pick a rating from 1 to 5 stars."
+  },
+  "stats": {
+    "title": "Your ideas’ statistics",
+    "views": "Views",
+    "invest": "Investors",
+    "buy": "Buyers",
+    "favorites": "Favorited",
+    "viewsDaily": "Views, last 14 days",
+    "interestsDaily": "New interest, last 14 days",
+    "idea": "Idea"
+  },
+  "password": {
+    "change": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "changed": "Password changed. Other devices will need to log in again.",
+    "forgotLink": "Forgot password?",
+    "forgotTitle": "Reset password",
+    "forgotHint": "Enter your account email — we’ll send a link to set a new password.",
+    "sendLink": "Send link",
+    "sent": "If an account with this email exists, we’ve sent a link. It’s valid for 1 hour.",
+    "devNote": "Development mode: email isn’t configured, so the link is here:",
+    "devLink": "set a new password",
+    "resetTitle": "New password",
+    "repeat": "Repeat password",
+    "save": "Save and log in",
+    "mismatch": "Passwords don’t match.",
+    "requestNew": "Request a new link",
+    "show": "Show password",
+    "hide": "Hide password",
+    "ruleOk": "done",
+    "rules": {
+      "length": "At least 8 characters",
+      "upper": "Uppercase letter (A–Z)",
+      "lower": "Lowercase letter (a–z)",
+      "digit": "Digit (0–9)",
+      "symbol": "Symbol (! @ # $ % … )"
+    }
+  },
+  "theme": {
+    "light": "Light theme",
+    "dark": "Dark theme"
+  },
+  "verify": {
+    "banner": "Please confirm {{email}} — we’ve sent you a link.",
+    "resend": "Resend",
+    "resent": "Email sent.",
+    "devLink": "(development mode: confirm now)",
+    "done": "Email confirmed",
+    "doneText": "Thank you! Your profile is now verified.",
+    "failed": "Couldn’t confirm the email",
+    "verified": "Email verified"
+  },
+  "stages": {
+    "idea": "💡 Idea",
+    "prototype": "🛠 Prototype",
+    "mvp": "🚀 MVP",
+    "revenue": "💵 Revenue"
+  },
+  "subscriptions": {
+    "title": "New idea alerts",
+    "hint": "Pick categories — we’ll notify you when a new idea appears there."
   }
 }

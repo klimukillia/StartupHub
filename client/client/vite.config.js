@@ -3,10 +3,12 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 // Запити /api проксуються на backend — тому сайт працює і з телефона в тій самій Wi-Fi мережі
+// API_TARGET — адреса backend (наскрізні тести запускають окремий сервер на іншому порту)
+const API_TARGET = process.env.API_TARGET || "http://127.0.0.1:5000";
 const apiProxy = {
-    "/api": { target: "http://127.0.0.1:5000", changeOrigin: true },
+    "/api": { target: API_TARGET, changeOrigin: true },
     // Socket.IO (чат у реальному часі, сповіщення) — WebSocket через той самий проксі
-    "/socket.io": { target: "http://127.0.0.1:5000", changeOrigin: true, ws: true }
+    "/socket.io": { target: API_TARGET, changeOrigin: true, ws: true }
 };
 
 // https://vite.dev/config/
