@@ -46,7 +46,7 @@
 
 5. **Документація API** (Swagger): http://localhost:5000/api/docs — усі маршрути з прикладами; кнопка **Authorize** приймає JWT.
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml) — після публікації на GitHub замініть `OWNER/REPO`; тести, лінтер і збірка запускаються автоматично.
+[![CI](https://github.com/klimukillia/StartupHub/actions/workflows/ci.yml/badge.svg)](https://github.com/klimukillia/StartupHub/actions/workflows/ci.yml) — тести, лінтер і збірка запускаються автоматично при кожному оновленні коду.
 
 **Архітектура, ER-діаграма, схеми сценаріїв і захисту** — [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
