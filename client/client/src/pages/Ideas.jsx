@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CATEGORIES } from "../utils";
@@ -60,8 +60,15 @@ function Ideas() {
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState("");
 
+    // актуальні параметри URL: відкладений пошук не має затирати фільтр,
+    // вибраний уже після того, як користувач почав вводити запит
+    const paramsRef = useRef(params);
+    useLayoutEffect(() => {
+        paramsRef.current = params;
+    }, [params]);
+
     const update = (patch) => {
-        const next = new URLSearchParams(params);
+        const next = new URLSearchParams(paramsRef.current);
         for (const [k, v] of Object.entries(patch)) {
             if (v === "" || v === null || v === false || v === undefined) next.delete(k);
             else next.set(k, v === true ? "1" : v);
@@ -72,7 +79,7 @@ function Ideas() {
     // Пошук — із затримкою, щоб не надсилати запит на кожну літеру
     useEffect(() => {
         const timer = setTimeout(() => {
-            if ((params.get("search") || "") !== search) update({ search });
+            if ((paramsRef.current.get("search") || "") !== search) update({ search });
         }, 300);
         return () => clearTimeout(timer);
         // eslint-disable-next-line react-hooks/exhaustive-deps

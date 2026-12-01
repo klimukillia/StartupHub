@@ -56,6 +56,8 @@ function SearchBox({ value, onChange }) {
             e.preventDefault();
             go(items[active]);
         } else if (e.key === "Escape") {
+            // лише закриваємо підказки: без preventDefault браузер ще й очищує поле type="search"
+            e.preventDefault();
             setOpen(false);
         }
     };

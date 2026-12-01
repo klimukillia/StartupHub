@@ -99,17 +99,24 @@ test("чат у реальному часі: повідомлення та «д�
 });
 
 test("пошук з підказками і фільтр «лише на продаж»", async ({ page }) => {
+    // унікальне слово: повторна спроба тесту не бачить ідей з попередньої
+    const tag = "Zebra" + Math.random().toString(36).slice(2, 7);
     const owner = await registerViaApi(page, "Seller");
-    await createIdeaViaApi(page, owner.token, { title: "Zebra Market на продаж", description: "D", price: 900, category: "ecommerce" });
-    await createIdeaViaApi(page, owner.token, { title: "Zebra Lab не продається", description: "D", category: "it" });
+    await createIdeaViaApi(page, owner.token, { title: `${tag} Market на продаж`, description: "D", price: 900, category: "ecommerce" });
+    await createIdeaViaApi(page, owner.token, { title: `${tag} Lab не продається`, description: "D", category: "it" });
 
     await page.goto("/ideas");
-    await page.getByRole("combobox", { name: /Пошук/ }).fill("zebra");
+    await page.getByRole("combobox", { name: /Пошук/ }).fill(tag);
     await expect(page.getByRole("listbox").getByRole("option")).toHaveCount(2);
     await page.keyboard.press("Escape"); // закриваємо підказки, щоб вони не перекривали фільтри
 
     await page.getByRole("button", { name: /Фільтри/ }).click();
-    await page.getByLabel("Лише ідеї на продаж").check();
+    // стан галочки береться з URL і оновлюється після переходу, тому click + очікування, а не check()
+    const forSale = page.getByLabel("Лише ідеї на продаж");
+    await forSale.click();
+    await expect(forSale).toBeChecked();
+    await expect(page.getByRole("combobox", { name: /Пошук/ })).toHaveValue(tag); // Escape не стер запит
     await expect(page).toHaveURL(/forSale=1/);
-    await expect(page.locator(".idea-card h3")).toHaveText(["Zebra Market на продаж"]);
+    await expect(page).toHaveURL(new RegExp(`search=${tag}`)); // і пошук, і фільтр збереглися
+    await expect(page.locator(".idea-card h3")).toHaveText([`${tag} Market на продаж`]);
 });
